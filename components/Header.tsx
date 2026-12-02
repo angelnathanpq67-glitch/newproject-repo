@@ -1,74 +1,182 @@
-// Fix: Create full content for the Header component.
 import React, { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAppContext } from '../context/AppContext';
+import { CartIcon, UtensilsIcon, LogoutIcon, CloseIcon } from './Icons';
 
 const Header: React.FC = () => {
-    const { state, dispatch } = useAppContext();
-    const { user, cart } = state;
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const cartItemCount = cart.reduce((count, item) => count + item.quantity, 0);
+  const { state, logout } = useAppContext();
+  const { user, cart } = state;
+  const navigate = useNavigate();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-    const handleLogout = () => {
-        dispatch({ type: 'LOGOUT' });
-        setIsMobileMenuOpen(false);
-    };
+  const cartItemCount = cart.reduce((count, item) => count + item.quantity, 0);
 
-    const navLinkClasses = ({ isActive }: { isActive: boolean }) => `text-gray-600 hover:text-brand-primary ${isActive ? 'text-brand-primary font-semibold' : ''}`;
-    const mobileNavLinkClasses = ({ isActive }: { isActive: boolean }) => `block py-2 px-4 text-sm ${isActive ? 'bg-brand-secondary text-brand-primary' : 'hover:bg-gray-100'}`;
+  const handleLogout = () => {
+    logout();
+    setIsMobileMenuOpen(false);
+    navigate('/');
+  };
 
-    return (
-        <header className="bg-white shadow-md sticky top-0 z-10">
-            <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-                <Link to="/" className="text-2xl md:text-3xl font-bold font-serif text-brand-primary">
-                    The Manna Restaurant
-                </Link>
-                <nav className="hidden md:flex items-center space-x-6">
-                    <NavLink to="/" className={navLinkClasses} end>Home</NavLink>
-                    <NavLink to="/menu" className={navLinkClasses}>Menu</NavLink>
-                    <NavLink to="/about" className={navLinkClasses}>About</NavLink>
-                </nav>
-                <div className="flex items-center space-x-4">
-                     <NavLink to="/cart" className="relative text-gray-600 hover:text-brand-primary">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" /></svg>
-                        {cartItemCount > 0 && (
-                            <span className="absolute -top-2 -right-3 bg-brand-accent text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                                {cartItemCount}
-                            </span>
-                        )}
-                    </NavLink>
-                    <div className="hidden md:flex items-center">
-                        {user && (
-                            <div className="flex items-center space-x-4">
-                                <span className="text-gray-700">Hi, {user.name}</span>
-                                <Link to={user.role === 'admin' ? '/admin' : '/staff'} className="text-sm bg-brand-primary text-white px-3 py-1 rounded-md hover:opacity-90">Portal</Link>
-                                <button onClick={handleLogout} className="text-sm bg-gray-200 px-3 py-1 rounded-md hover:bg-gray-300">Logout</button>
-                            </div>
-                        )}
-                    </div>
-                    <div className="md:hidden">
-                        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            {isMobileMenuOpen && (
-                <div className="md:hidden bg-white border-t">
-                    <NavLink to="/" className={mobileNavLinkClasses} end onClick={() => setIsMobileMenuOpen(false)}>Home</NavLink>
-                    <NavLink to="/menu" className={mobileNavLinkClasses} onClick={() => setIsMobileMenuOpen(false)}>Menu</NavLink>
-                    <NavLink to="/about" className={mobileNavLinkClasses} onClick={() => setIsMobileMenuOpen(false)}>About</NavLink>
-                    {user && (
-                         <div className="p-4 border-t">
-                            <span className="block text-gray-700 mb-2">Hi, {user.name}</span>
-                            <Link to={user.role === 'admin' ? '/admin' : '/staff'} className="block text-center w-full mb-2 text-sm bg-brand-primary text-white px-3 py-2 rounded-md hover:opacity-90" onClick={() => setIsMobileMenuOpen(false)}>Portal</Link>
-                            <button onClick={handleLogout} className="block text-center w-full text-sm bg-gray-200 px-3 py-2 rounded-md hover:bg-gray-300">Logout</button>
-                        </div>
-                    )}
-                </div>
+  const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
+    `text-sm font-semibold transition-colors px-3 py-2 rounded-lg ${
+      isActive
+        ? 'text-orange-600 bg-orange-50'
+        : 'text-slate-600 hover:text-orange-600 hover:bg-orange-50/60'
+    }`;
+
+  const mobileNavLinkClasses = ({ isActive }: { isActive: boolean }) =>
+    `block py-2.5 px-4 text-sm font-semibold rounded-lg transition-colors ${
+      isActive ? 'bg-orange-50 text-orange-600' : 'text-slate-700 hover:bg-slate-50'
+    }`;
+
+  const portalPath = user?.role === 'admin' ? '/admin/dashboard' : user?.role === 'staff' ? '/staff/dashboard' : '/profile';
+
+  return (
+    <header className="no-print bg-white/95 backdrop-blur-md border-b border-orange-100 sticky top-0 z-30">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex justify-between items-center">
+        {/* Brand */}
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 text-white flex items-center justify-center shadow-sm shadow-orange-200 group-hover:scale-105 transition-transform">
+            <UtensilsIcon className="w-5 h-5" />
+          </div>
+          <div>
+            <span className="text-xl font-bold font-serif text-slate-900 tracking-tight block leading-none">
+              The Manna
+            </span>
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-orange-600">
+              Fine Dining
+            </span>
+          </div>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-1">
+          <NavLink to="/" className={navLinkClasses} end>Home</NavLink>
+          <NavLink to="/menu" className={navLinkClasses}>Menu</NavLink>
+          <NavLink to="/reservations" className={navLinkClasses}>Reservations</NavLink>
+          <NavLink to="/track" className={navLinkClasses}>Track Order</NavLink>
+          <NavLink to="/about" className={navLinkClasses}>About</NavLink>
+        </nav>
+
+        {/* Right Actions */}
+        <div className="flex items-center gap-3">
+          <NavLink
+            to="/cart"
+            className="relative p-2.5 rounded-xl bg-orange-50 text-orange-600 hover:bg-orange-100 transition-colors"
+            aria-label="Shopping Cart"
+          >
+            <CartIcon className="w-5 h-5" />
+            {cartItemCount > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-orange-600 text-white text-[11px] font-bold rounded-full h-5 min-w-[20px] px-1 flex items-center justify-center shadow">
+                {cartItemCount}
+              </span>
             )}
-        </header>
-    );
+          </NavLink>
+
+          <div className="hidden md:flex items-center gap-2">
+            {user ? (
+              <>
+                <Link
+                  to={portalPath}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition-colors"
+                >
+                  <span className="w-5 h-5 rounded-full bg-orange-500 text-white flex items-center justify-center text-[11px] font-bold">
+                    {user.name.charAt(0).toUpperCase()}
+                  </span>
+                  <span>{user.role === 'customer' ? 'My Account' : `${user.role.toUpperCase()} Portal`}</span>
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                  title="Logout"
+                >
+                  <LogoutIcon className="w-5 h-5" />
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/reservations"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-orange-600 text-white hover:bg-orange-700 shadow-sm shadow-orange-200 transition-colors"
+                >
+                  Book Table
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Hamburger */}
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="md:hidden p-2 rounded-xl text-slate-700 hover:bg-orange-50 transition-colors"
+            aria-label="Toggle Menu"
+          >
+            {isMobileMenuOpen ? (
+              <CloseIcon className="w-6 h-6" />
+            ) : (
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu Drawer */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
+          <NavLink to="/" className={mobileNavLinkClasses} end onClick={() => setIsMobileMenuOpen(false)}>Home</NavLink>
+          <NavLink to="/menu" className={mobileNavLinkClasses} onClick={() => setIsMobileMenuOpen(false)}>Menu</NavLink>
+          <NavLink to="/reservations" className={mobileNavLinkClasses} onClick={() => setIsMobileMenuOpen(false)}>Book a Table</NavLink>
+          <NavLink to="/track" className={mobileNavLinkClasses} onClick={() => setIsMobileMenuOpen(false)}>Track Order</NavLink>
+          <NavLink to="/about" className={mobileNavLinkClasses} onClick={() => setIsMobileMenuOpen(false)}>About Us</NavLink>
+
+          <div className="pt-3 mt-2 border-t border-slate-100 flex flex-col gap-2">
+            {user ? (
+              <>
+                <Link
+                  to={portalPath}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-center py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold"
+                >
+                  {user.role === 'customer' ? `Profile (${user.name})` : `Go to ${user.role.toUpperCase()} Portal`}
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="text-center py-2.5 rounded-xl bg-rose-50 text-rose-600 text-sm font-semibold"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  to="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-center py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold"
+                >
+                  Customer Login
+                </Link>
+                <Link
+                  to="/portal-login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="text-center py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold"
+                >
+                  Staff Portal
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
 };
 
 export default Header;
